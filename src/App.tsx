@@ -13,7 +13,11 @@ interface Schedule {
 const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
 function App() {
-  const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const [schedules, setSchedules] = useState<Schedule[]>(() => {
+    const saved = localStorage.getItem('senyo-schedules');
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentDay, setCurrentDay] = useState('');
   
@@ -22,14 +26,6 @@ function App() {
   const [title, setTitle] = useState('');
   const [time, setTime] = useState('');
   const [description, setDescription] = useState('');
-
-  // Load from LocalStorage
-  useEffect(() => {
-    const saved = localStorage.getItem('senyo-schedules');
-    if (saved) {
-      setSchedules(JSON.parse(saved));
-    }
-  }, []);
 
   // Save to LocalStorage
   useEffect(() => {
@@ -44,7 +40,7 @@ function App() {
   const handleAddSchedule = (e: React.FormEvent) => {
     e.preventDefault();
     const newSchedule: Schedule = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       owner,
       day: currentDay,
       time,
@@ -111,7 +107,7 @@ function App() {
             <form onSubmit={handleAddSchedule}>
               <div className="form-group">
                 <label>작성자</label>
-                <select value={owner} onChange={(e) => setOwner(e.target.value as any)}>
+                <select value={owner} onChange={(e) => setOwner(e.target.value as 'hanoko' | 'korot')}>
                   <option value="hanoko">하노코 (블루)</option>
                   <option value="korot">코롯 (민트)</option>
                 </select>
